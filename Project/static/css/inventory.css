@@ -1,0 +1,42 @@
+
+/* Inventory Page Styles */
+.inventory-header {
+    margin-bottom: 2rem;
+}
+
+.inventory-table-wrapper {
+    overflow-x: auto;
+    background: white;
+    border-radius: 14px;
+    padding: 1rem;
+    box-shadow: 0 12px 24px rgba(0,0,0,0.06);
+}
+
+.inventory-table th,
+.inventory-table td {
+    padding: 1rem;
+    border: 1px solid #e9ecef;
+}
+
+.inventory-table th {
+    background: #f9f4ef;
+    color: var(--dark);
+}
+
+.low-stock {
+    color: var(--danger);
+    font-weight: 700;
+}
+
+.inventory-card {
+    background: #fff8f2;
+    padding: 1.5rem;
+    border-radius: 16px;
+    border: 1px solid rgba(139,69,19,0.12);
+    box-shadow: 0 10px 22px rgba(0,0,0,0.05);
+}
+
+.inventory-card h4 {
+    margin-bottom: 0.75rem;
+    color: var(--primary);
+}

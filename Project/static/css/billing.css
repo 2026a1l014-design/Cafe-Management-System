@@ -1,0 +1,53 @@
+
+/* Billing Page Styles */
+.billing-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.bill-box {
+    background: white;
+    padding: 2rem;
+    border: 1px solid rgba(139,69,19,0.15);
+    border-radius: 14px;
+    box-shadow: 0 12px 24px rgba(0,0,0,0.06);
+}
+
+.bill-box h3 {
+    margin-bottom: 1rem;
+    color: var(--primary);
+}
+
+.bill-box p {
+    color: #4e4e4e;
+    line-height: 1.8;
+}
+
+.billing-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1rem;
+}
+
+.billing-table th,
+.billing-table td {
+    padding: 1rem 1.2rem;
+    border: 1px solid #e9ecef;
+}
+
+.billing-table th {
+    background: #f9f4ef;
+    color: var(--dark);
+    font-weight: 700;
+}
+
+.billing-total {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 1.5rem;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--dark);
+}

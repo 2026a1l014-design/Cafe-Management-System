@@ -1,0 +1,49 @@
+
+/* Orders Form Page Styles */
+.order-form-container {
+    max-width: 900px;
+    margin: 0 auto;
+    background: white;
+    padding: 2rem;
+    border-radius: 16px;
+    box-shadow: 0 16px 32px rgba(0,0,0,0.08);
+}
+
+.order-form-container h2 {
+    text-align: center;
+    color: var(--primary);
+    margin-bottom: 1.5rem;
+}
+
+.order-form-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+}
+
+.order-form-section {
+    padding: 1.25rem;
+    border-radius: 14px;
+    background: #fdf6f0;
+    border: 1px solid rgba(139,69,19,0.1);
+}
+
+.order-form-section h4 {
+    margin-bottom: 1rem;
+    color: var(--dark);
+}
+
+.order-item-row {
+    display: grid;
+    grid-template-columns: 1fr 120px;
+    gap: 1rem;
+    align-items: end;
+    margin-bottom: 1rem;
+}
+
+.order-item-row select,
+.order-item-row input {
+    border-radius: 10px;
+    border: 1px solid #dcd7d0;
+    padding: 0.85rem 1rem;
+}

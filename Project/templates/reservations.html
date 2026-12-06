@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% set page_stylesheet = 'reservations.css' %}
+
+{% block title %}Reservations - Cafe Management System{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="mb-4"><i class="fas fa-calendar"></i> Reservations</h1>
+        {% if session.get('user') %}
+        <a href="{{ url_for('add_reservation') }}" class="btn btn-success mb-3">
+            <i class="fas fa-plus"></i> New Reservation
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+{% if action == 'add' %}
+<div class="row mb-4">
+    <div class="col-lg-8 mx-auto">
+        <div class="card">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">Create New Reservation</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="name" class="form-label">Name *</label>
+                            <input type="text" class="form-control" id="name" name="name" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="email" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="email" name="email">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="phone" class="form-label">Phone *</label>
+                            <input type="tel" class="form-control" id="phone" name="phone" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="party_size" class="form-label">Party Size *</label>
+                            <input type="number" class="form-control" id="party_size" name="party_size" min="1" required>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="reservation_date" class="form-label">Date *</label>
+                            <input type="date" class="form-control" id="reservation_date" name="reservation_date" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="reservation_time" class="form-label">Time *</label>
+                            <input type="time" class="form-control" id="reservation_time" name="reservation_time" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="table_number" class="form-label">Table Number</label>
+                            <input type="number" class="form-control" id="table_number" name="table_number">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="special_requests" class="form-label">Special Requests</label>
+                        <textarea class="form-control" id="special_requests" name="special_requests" rows="3"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Create Reservation
+                    </button>
+                    <a href="{{ url_for('reservations') }}" class="btn btn-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>Guest Name</th>
+                                <th>Date & Time</th>
+                                <th>Party Size</th>
+                                <th>Phone</th>
+                                <th>Table</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if reservations %}
+                                {% for res in reservations %}
+                                <tr>
+                                    <td><strong>#{{ res.id }}</strong></td>
+                                    <td>{{ res.name or res.customer_name }}</td>
+                                    <td>{{ res.reservation_date }} - {{ res.reservation_time }}</td>
+                                    <td>{{ res.party_size }}</td>
+                                    <td>{{ res.phone }}</td>
+                                    <td>{{ res.table_number or 'N/A' }}</td>
+                                    <td><span class="badge bg-{{ 'success' if res.status == 'completed' else 'warning' if res.status == 'confirmed' else 'danger' }}">{{ res.status }}</span></td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                            <tr>
+                                <td colspan="7" class="text-center text-muted py-4">No reservations found</td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

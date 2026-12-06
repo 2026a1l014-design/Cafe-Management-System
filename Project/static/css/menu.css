@@ -1,0 +1,46 @@
+
+/* Menu Page Styles */
+.menu-filter {
+    margin-bottom: 1.5rem;
+}
+
+.menu-filter .btn {
+    min-width: 120px;
+}
+
+.menu-card {
+    background: white;
+    border-radius: 16px;
+    padding: 1.75rem;
+    box-shadow: 0 14px 28px rgba(0,0,0,0.06);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.menu-card:hover {
+    transform: translateY(-6px);
+}
+
+.menu-card h5 {
+    margin-bottom: 0.6rem;
+    color: var(--dark);
+}
+
+.menu-card .badge {
+    margin-top: 0.75rem;
+}
+
+.menu-card p {
+    color: #6b6b6b;
+    min-height: 72px;
+    line-height: 1.7;
+}
+
+.menu-card .item-actions {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 1rem;
+}
+
+.menu-card .item-actions .btn {
+    flex: 1;
+}

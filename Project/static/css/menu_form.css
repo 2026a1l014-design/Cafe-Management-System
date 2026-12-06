@@ -1,0 +1,41 @@
+
+/* Menu Form Page Styles */
+.menu-form-container {
+    max-width: 650px;
+    margin: 0 auto;
+    background: white;
+    padding: 2rem;
+    border-radius: 16px;
+    box-shadow: 0 16px 30px rgba(0,0,0,0.08);
+}
+
+.menu-form-container h2 {
+    text-align: center;
+    color: var(--primary);
+    margin-bottom: 1.5rem;
+}
+
+.menu-form-group {
+    margin-bottom: 1.5rem;
+}
+
+.menu-form-group label {
+    font-weight: 700;
+    color: var(--dark);
+}
+
+.menu-form-group input,
+.menu-form-group textarea,
+.menu-form-group select {
+    border-radius: 10px;
+    border: 1px solid #dcd7d0;
+    padding: 0.95rem 1rem;
+}
+
+.menu-actions {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-top: 1.5rem;
+}

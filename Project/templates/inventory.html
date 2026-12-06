@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% set page_stylesheet = 'inventory.css' %}
+
+{% block title %}Inventory - Cafe Management System{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="mb-4"><i class="fas fa-box"></i> Inventory</h1>
+        {% if session.get('user') %}
+        <a href="{{ url_for('add_inventory') }}" class="btn btn-success mb-3">
+            <i class="fas fa-plus"></i> Add Item
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+{% if action == 'add' %}
+<div class="row mb-4">
+    <div class="col-lg-8 mx-auto">
+        <div class="card">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">Add Inventory Item</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="item_name" class="form-label">Item Name *</label>
+                            <input type="text" class="form-control" id="item_name" name="item_name" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="category" class="form-label">Category</label>
+                            <select class="form-control" id="category" name="category">
+                                <option value="">Select category</option>
+                                <option value="Raw Material">Raw Material</option>
+                                <option value="Processed Material">Processed Material</option>
+                                <option value="Packaging">Packaging</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <label for="quantity" class="form-label">Quantity *</label>
+                            <input type="number" class="form-control" id="quantity" name="quantity" min="0" required>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="unit" class="form-label">Unit</label>
+                            <input type="text" class="form-control" id="unit" name="unit" placeholder="kg, L, pieces">
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="min_quantity" class="form-label">Min Quantity</label>
+                            <input type="number" class="form-control" id="min_quantity" name="min_quantity" min="0" value="0">
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="cost_price" class="form-label">Cost Price (₹)</label>
+                            <input type="number" class="form-control" id="cost_price" name="cost_price" step="0.01" min="0" value="0">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="date_of_manufacture" class="form-label">Date of Manufacture</label>
+                            <input type="date" class="form-control" id="date_of_manufacture" name="date_of_manufacture">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="date_of_expiry" class="form-label">Date of Expiry</label>
+                            <input type="date" class="form-control" id="date_of_expiry" name="date_of_expiry">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="supplier" class="form-label">Supplier</label>
+                        <input type="text" class="form-control" id="supplier" name="supplier">
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Add Item
+                    </button>
+                    <a href="{{ url_for('inventory') }}" class="btn btn-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Item Name</th>
+                                <th>Category</th>
+                                <th>Quantity</th>
+                                <th>Unit</th>
+                                <th>Min Level</th>
+                                <th>Manufacture Date</th>
+                                <th>Expiry Date</th>
+                                <th>Cost Price</th>
+                                <th>Status</th>
+                                <th>Supplier</th>
+                                <th>Last Updated</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if items %}
+                                {% for item in items %}
+                                <tr class="{% if item.expiry_status == 'Expiring Soon' or item.expiry_status == 'Expired' %}table-warning{% elif item.quantity <= item.min_quantity %}table-warning{% endif %}">
+                                    <td><strong>{{ item.item_name }}</strong></td>
+                                    <td>{{ item.category or 'N/A' }}</td>
+                                    <td>{{ item.quantity }}</td>
+                                    <td>{{ item.unit or 'N/A' }}</td>
+                                    <td>{{ item.min_quantity or '0' }}</td>
+                                    <td>{{ item.date_of_manufacture or 'N/A' }}</td>
+                                    <td>{{ item.date_of_expiry or 'N/A' }}</td>
+                                    <td>₹{{ '%.2f' | format(item.cost_price or 0) }}</td>
+                                    <td>
+                                        {% if item.expiry_status == 'Expiring Soon' %}
+                                            <span class="badge bg-warning text-dark">Expiring Soon</span>
+                                        {% elif item.expiry_status == 'Expired' %}
+                                            <span class="badge bg-danger">Expired</span>
+                                        {% elif item.expiry_status == 'Fresh' %}
+                                            <span class="badge bg-success">Fresh</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">N/A</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ item.supplier or 'N/A' }}</td>
+                                    <td>{{ item.last_updated }}</td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                            <tr>
+                                <td colspan="11" class="text-center text-muted py-4">No inventory items found</td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

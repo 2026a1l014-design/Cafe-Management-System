@@ -1,0 +1,38 @@
+
+/* Orders Page Styles */
+.orders-header {
+    margin-bottom: 1.75rem;
+}
+
+.orders-table-wrapper {
+    overflow-x: auto;
+    background: white;
+    border-radius: 16px;
+    padding: 1rem;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.06);
+}
+
+.orders-table th,
+.orders-table td {
+    padding: 1rem;
+    border: 1px solid #e9ecef;
+}
+
+.status-badge {
+    border-radius: 50px;
+    padding: 0.45rem 0.85rem;
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.status-new { background: #fff3cd; color: #856404; }
+.status-paid { background: #d4edda; color: #155724; }
+.status-cancelled { background: #f8d7da; color: #721c24; }
+
+.order-card {
+    background: white;
+    border-radius: 16px;
+    padding: 1.5rem;
+    box-shadow: 0 12px 24px rgba(0,0,0,0.06);
+    margin-bottom: 1rem;
+}

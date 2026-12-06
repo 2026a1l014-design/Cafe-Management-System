@@ -1,0 +1,36 @@
+
+/* Reservations Page Styles */
+.reservation-section {
+    margin-bottom: 2rem;
+}
+
+.reservation-form {
+    background: white;
+    border-radius: 16px;
+    padding: 2rem;
+    box-shadow: 0 14px 30px rgba(0,0,0,0.08);
+}
+
+.reservation-form h2 {
+    margin-bottom: 1.25rem;
+    color: var(--primary);
+}
+
+.reservation-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.25rem;
+}
+
+.reservation-card {
+    background: #fff7ef;
+    border-radius: 14px;
+    padding: 1.5rem;
+    border: 1px solid rgba(139,69,19,0.14);
+    box-shadow: 0 10px 24px rgba(0,0,0,0.06);
+}
+
+.reservation-card h5 {
+    margin-bottom: 0.75rem;
+    color: var(--dark);
+}

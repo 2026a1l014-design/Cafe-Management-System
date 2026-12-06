@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% set page_stylesheet = 'menu_form.css' %}
+
+{% block title %}{% if item %}Edit Menu Item{% else %}Add Menu Item{% endif %} - Cafe Management System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <h1 class="mb-4">
+            <i class="fas fa-utensils"></i> 
+            {% if item %}Edit Menu Item{% else %}Add New Menu Item{% endif %}
+        </h1>
+
+        <div class="card">
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Item Name *</label>
+                        <input type="text" class="form-control form-control-lg" id="name" name="name" 
+                               value="{{ item.name if item else '' }}" placeholder="e.g., Espresso, Latte, Cappuccino" required>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="category" class="form-label">Category *</label>
+                                <input type="text" class="form-control form-control-lg" id="category" name="category" 
+                                       value="{{ item.category if item else '' }}" placeholder="e.g., Coffee, Pastry, Sandwich" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="price" class="form-label">Price (₹) *</label>
+                                <input type="number" class="form-control form-control-lg" id="price" name="price" step="0.01" 
+                                       value="{{ item.price if item else '' }}" placeholder="99.99" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description</label>
+                        <textarea class="form-control" id="description" name="description" rows="3" 
+                                  placeholder="Enter item description...">{{ item.description if item else '' }}</textarea>
+                    </div>
+
+                    {% if item %}
+                    <div class="mb-3">
+                        <label for="status" class="form-label">Status</label>
+                        <select class="form-select form-select-lg" id="status" name="status">
+                            <option value="available" {% if item.status == 'available' %}selected{% endif %}>Available</option>
+                            <option value="unavailable" {% if item.status == 'unavailable' %}selected{% endif %}>Unavailable</option>
+                        </select>
+                    </div>
+                    {% endif %}
+
+                    <div class="d-grid gap-2 d-sm-flex">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-save"></i> {% if item %}Update{% else %}Add{% endif %} Item
+                        </button>
+                        <a href="{{ url_for('menu') }}" class="btn btn-secondary btn-lg">
+                            <i class="fas fa-times"></i> Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

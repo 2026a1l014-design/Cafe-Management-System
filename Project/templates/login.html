@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% set page_stylesheet = 'login.css' %}
+{% set hide_navigation = true %}
+
+{% block title %}Login - Cafe Management System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-6 mx-auto">
+        <div class="card shadow-lg">
+            <div class="card-body p-5">
+                <div class="text-center mb-4">
+                    <i class="fas fa-coffee fa-3x" style="color: #8B4513;"></i>
+                    <h2 class="mt-3">Login</h2>
+                    <p class="text-muted">Access your Cafe Management Dashboard</p>
+                </div>
+
+                <form method="POST" id="loginForm">
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email Address</label>
+                        <input type="email" class="form-control form-control-lg" id="email" name="email" placeholder="admin@cafe.com" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Password</label>
+                        <input type="password" class="form-control form-control-lg" id="password" name="password" placeholder="Enter your password" required>
+                    </div>
+
+                    <div class="mb-4">
+                        <a href="#" class="text-decoration-none" style="color: #8B4513;">Forgot password?</a>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg w-100">
+                        <i class="fas fa-sign-in-alt"></i> Login
+                    </button>
+                </form>
+
+                <hr class="my-4">
+
+                <div class="text-center">
+                    <p>Don't have an account? <a href="{{ url_for('register') }}" style="color: #8B4513; font-weight: 600;">Register here</a></p>
+                </div>
+
+                <div class="customer-menu">
+                    <hr class="my-4">
+                    <div class="text-center">
+                        <i class="fas fa-qrcode fa-2x" aria-hidden="true"></i>
+                        <h5 class="mt-2">Customer Menu</h5>
+                        <p class="text-muted mb-3">Connect your phone to the same Wi-Fi, then scan to open the menu. No login required.</p>
+                        <a href="{{ url_for('menu') }}" aria-label="Open customer menu">
+                            <img
+                                src="{{ url_for('menu_qr_code') }}"
+                                alt="QR code linking to the customer menu"
+                                width="200"
+                                height="200"
+                                class="img-fluid rounded border p-2 mb-3"
+                            >
+                        </a>
+                        <div>
+                            <a href="{{ url_for('menu') }}" class="btn btn-outline-primary">
+                                <i class="fas fa-utensils"></i> Open Menu
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

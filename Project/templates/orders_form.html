@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% set page_stylesheet = 'orders_form.css' %}
+
+{% block title %}Create Order - Cafe Management System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-10 mx-auto">
+        <h1 class="mb-4"><i class="fas fa-plus-circle"></i> Create New Order</h1>
+
+        <div class="card">
+            <div class="card-body">
+                <form method="POST" id="orderForm">
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="customer_id" class="form-label">Customer</label>
+                                <select class="form-select form-select-lg" id="customer_id" name="customer_id">
+                                    <option value="">-- Walk-in Customer --</option>
+                                    {% for customer in customers %}
+                                    <option value="{{ customer.id }}">{{ customer.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="table_number" class="form-label">Table Number</label>
+                                <input type="number" class="form-control form-control-lg" id="table_number" name="table_number" placeholder="1">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label">Order Items</label>
+                        <div id="items-container">
+                            <div class="row mb-2 item-row">
+                                <div class="col-md-5">
+                                    <select class="form-select" name="item_id">
+                                        <option value="">-- Select Item --</option>
+                                        {% for item in menu_items %}
+                                        <option value="{{ item.id }}">{{ item.name }} ({{ item.category }}) - ₹{{ item.price }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <input type="number" class="form-control" name="quantity" placeholder="Qty" min="1">
+                                </div>
+                                <div class="col-md-4">
+                                    <button type="button" class="btn btn-danger w-100" onclick="removeItem(this)">
+                                        <i class="fas fa-trash"></i> Remove
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-secondary mt-2" onclick="addItem()">
+                            <i class="fas fa-plus"></i> Add Item
+                        </button>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="notes" class="form-label">Special Notes</label>
+                        <textarea class="form-control" id="notes" name="notes" rows="3" placeholder="Any special instructions..."></textarea>
+                    </div>
+
+                    <div class="d-grid gap-2 d-sm-flex">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-check"></i> Place Order
+                        </button>
+                        <a href="{{ url_for('orders') }}" class="btn btn-secondary btn-lg">
+                            <i class="fas fa-times"></i> Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function addItem() {
+    const container = document.getElementById('items-container');
+    const newRow = document.querySelector('.item-row').cloneNode(true);
+    newRow.querySelectorAll('input, select').forEach(field => field.value = '');
+    container.appendChild(newRow);
+}
+
+function removeItem(btn) {
+    const rows = document.querySelectorAll('.item-row');
+    if (rows.length > 1) {
+        btn.closest('.item-row').remove();
+    } else {
+        alert('At least one item is required!');
+    }
+}
+</script>
+{% endblock %}

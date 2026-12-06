@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% set page_stylesheet = 'contact.css' %}
+
+{% block title %}Contact Us - Cafe Management System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <h1 class="mb-4"><i class="fas fa-phone"></i> Emergency Contacts - India</h1>
+        
+        <div class="row g-4">
+            <div class="col-md-4 text-center">
+                <div class="card">
+                    <div class="card-body">
+                        <i class="fas fa-shield-alt fa-2x mb-3" style="color: #8B4513;"></i>
+                        <h5 class="card-title">Police</h5>
+                        <p class="card-text">100</p>
+                        <small class="text-muted">For emergencies and law enforcement</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 text-center">
+                <div class="card">
+                    <div class="card-body">
+                        <i class="fas fa-fire fa-2x mb-3" style="color: #8B4513;"></i>
+                        <h5 class="card-title">Fire</h5>
+                        <p class="card-text">101</p>
+                        <small class="text-muted">For fire emergencies</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 text-center">
+                <div class="card">
+                    <div class="card-body">
+                        <i class="fas fa-ambulance fa-2x mb-3" style="color: #8B4513;"></i>
+                        <h5 class="card-title">Ambulance</h5>
+                        <p class="card-text">102</p>
+                        <small class="text-muted">For medical emergencies</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mt-2">
+            <div class="col-md-4 text-center">
+                <div class="card">
+                    <div class="card-body">
+                        <i class="fas fa-gas-pump fa-2x mb-3" style="color: #8B4513;"></i>
+                        <h5 class="card-title">Gas Leak</h5>
+                        <p class="card-text">1906</p>
+                        <small class="text-muted">For gas emergencies</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 text-center">
+                <div class="card">
+                    <div class="card-body">
+                        <i class="fas fa-plug fa-2x mb-3" style="color: #8B4513;"></i>
+                        <h5 class="card-title">Electricity</h5>
+                        <p class="card-text">1912</p>
+                        <small class="text-muted">For electrical emergencies</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 text-center">
+                <div class="card">
+                    <div class="card-body">
+                        <i class="fas fa-tint fa-2x mb-3" style="color: #8B4513;"></i>
+                        <h5 class="card-title">Water</h5>
+                        <p class="card-text">1916</p>
+                        <small class="text-muted">For water supply issues</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-5">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">Contact Cafe Support</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Your Name</label>
+                        <input type="text" class="form-control" id="name" name="name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email Address</label>
+                        <input type="email" class="form-control" id="email" name="email" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="message" class="form-label">Message</label>
+                        <textarea class="form-control" id="message" name="message" rows="5" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-paper-plane"></i> Send Message
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

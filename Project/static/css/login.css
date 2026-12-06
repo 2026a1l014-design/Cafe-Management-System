@@ -1,0 +1,44 @@
+
+/* Login Page Styles */
+.login-card {
+    max-width: 500px;
+    margin: 3rem auto;
+    background: white;
+    border-radius: 18px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.12);
+    overflow: hidden;
+}
+
+.login-card .card-body {
+    padding: 3rem 2.5rem;
+}
+
+.login-card h2 {
+    margin-bottom: 1.2rem;
+    color: var(--primary);
+}
+
+.login-card .form-control {
+    border-radius: 12px;
+    padding: 0.95rem 1rem;
+}
+
+.login-card .btn {
+    width: 100%;
+    padding: 0.95rem 1rem;
+}
+
+.login-card .text-muted a {
+    color: var(--primary);
+    font-weight: 600;
+}
+
+.customer-menu {
+    border-top: 1px solid #e8e1da;
+    margin-top: 1.5rem;
+}
+
+.customer-menu > .text-center > i {
+    color: var(--primary);
+}
+

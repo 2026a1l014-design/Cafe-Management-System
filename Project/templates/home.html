@@ -1,0 +1,260 @@
+{% extends "base.html" %}
+{% set page_stylesheet = 'home.css' %}
+
+{% block title %}Home - Cafe Management System{% endblock %}
+
+{% block content %}
+<div class="row mb-5">
+    <div class="col-lg-8 mx-auto text-center">
+        <h1 class="display-4 fw-bold mb-4" style="color: #8B4513;">
+            <i class="fas fa-coffee"></i> Welcome to Cafe Management System
+        </h1>
+        <p class="lead text-muted mb-4">
+            The modern solution for managing your cafe efficiently. Streamline operations, enhance customer experience, and grow your business.
+        </p>
+    </div>
+</div>
+
+<div class="row mb-5">
+    <div class="col-lg-10 mx-auto">
+        <div class="game-panel">
+            <div class="row align-items-center">
+                <div class="col-md-5 text-center">
+                    <div class="wheel-wrapper">
+                        <div class="pointer"></div>
+                        <div class="wheel" id="spinWheel" aria-label="Lucky spin wheel"></div>
+                    </div>
+                </div>
+                <div class="col-md-7">
+                    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                        <h3 class="mb-0">Lucky Spin Bonus</h3>
+                        <div class="points-pill">
+                            <i class="fas fa-ticket-alt"></i>
+                            <span id="couponBadge">No coupon yet</span>
+                        </div>
+                    </div>
+                    <p class="game-description">Spin the wheel for a quick cafe surprise and win a free coffee coupon.</p>
+                    <button id="spinBtn" class="btn btn-warning btn-lg px-4 py-3 game-btn">
+                        <i class="fas fa-play"></i> Spin Now
+                    </button>
+                    <div id="gameFeedback" class="game-feedback">Try your luck and win a free coffee coupon!</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-5">
+    <div class="col-md-4">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="fas fa-shopping-cart fa-3x mb-3" style="color: #8B4513;"></i>
+                <h5 class="card-title">Order Management</h5>
+                <p class="card-text">Create, track, and manage orders with ease. Real-time order status updates.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="fas fa-book fa-3x mb-3" style="color: #8B4513;"></i>
+                <h5 class="card-title">Menu Management</h5>
+                <p class="card-text">Organize and manage menu items, categories, and pricing effortlessly.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="fas fa-chart-bar fa-3x mb-3" style="color: #8B4513;"></i>
+                <h5 class="card-title">Analytics & Reports</h5>
+                <p class="card-text">Get insights into your cafe performance with detailed analytics and reports.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-5">
+    <div class="col-md-4">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="fas fa-users fa-3x mb-3" style="color: #8B4513;"></i>
+                <h5 class="card-title">Customer Management</h5>
+                <p class="card-text">Build customer relationships with loyalty programs and personalized service.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="fas fa-box fa-3x mb-3" style="color: #8B4513;"></i>
+                <h5 class="card-title">Inventory Control</h5>
+                <p class="card-text">Keep track of stock levels, suppliers, and inventory costs in real-time.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="fas fa-calendar fa-3x mb-3" style="color: #8B4513;"></i>
+                <h5 class="card-title">Reservations</h5>
+                <p class="card-text">Manage table reservations and special requests from your customers.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if not session.get('user') %}
+<div class="row">
+    <div class="col-lg-6 mx-auto text-center">
+        <h3 class="mb-4">Ready to Get Started?</h3>
+        <p class="mb-4">Join thousands of cafe owners who are using our system to streamline their operations.</p>
+        <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
+            <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg px-4 py-3">
+                <i class="fas fa-user-plus"></i> Register Now
+            </a>
+            <a href="{{ url_for('login') }}" class="btn btn-outline-primary btn-lg px-4 py-3">
+                <i class="fas fa-sign-in-alt"></i> Login
+            </a>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="row">
+    <div class="col-lg-8 mx-auto text-center">
+        <h3 class="mb-4">Welcome back, {{ session.get('user') }}!</h3>
+        <p class="mb-4">Head to the dashboard to see your cafe's performance and manage operations.</p>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-lg px-5 py-3">
+            <i class="fas fa-chart-line"></i> Go to Dashboard
+        </a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const wheel = document.getElementById('spinWheel');
+    const spinBtn = document.getElementById('spinBtn');
+    const feedback = document.getElementById('gameFeedback');
+    const couponBadge = document.getElementById('couponBadge');
+    const isLoggedIn = {{ 'true' if session.get('user') else 'false' }};
+
+    const rewards = ['Free Coffee', 'Free Tea', 'Free Dessert', 'Buy 1 Get 1', '10% Off', 'Free Muffin'];
+    const colors = ['#f4a261', '#8ecae6', '#90be6d', '#ffb703', '#cdb4db', '#ff6b6b'];
+
+    const playTone = (frequency, duration, type = 'sine', volume = 0.04) => {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+
+        const audioContext = new AudioContextClass();
+        const oscillator = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
+
+        oscillator.type = type;
+        oscillator.frequency.value = frequency;
+        gainNode.gain.value = volume;
+
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+
+        oscillator.start();
+        setTimeout(() => {
+            oscillator.stop();
+            audioContext.close();
+        }, duration);
+    };
+
+    const setCoupon = (couponText) => {
+        couponBadge.textContent = couponText || 'No coupon yet';
+    };
+
+    const loadActiveCoupon = () => {
+        if (!isLoggedIn) {
+            setCoupon('No coupon yet');
+            return;
+        }
+
+        fetch('{{ url_for("loyalty_status") }}')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success && data.coupon) {
+                    setCoupon(data.coupon);
+                    feedback.textContent = `Your active reward: ${data.coupon}. Use it in the dashboard.`;
+                } else {
+                    setCoupon('No coupon yet');
+                }
+            })
+            .catch(() => {
+                setCoupon('No coupon yet');
+            });
+    };
+
+    const updateWheelAppearance = () => {
+        const segmentSize = 100 / rewards.length;
+        const gradientStops = rewards.map((_, index) => {
+            const start = index * segmentSize;
+            const end = (index + 1) * segmentSize;
+            return `${colors[index]} ${start}% ${end}%`;
+        }).join(', ');
+        wheel.style.background = `conic-gradient(${gradientStops})`;
+    };
+
+    const spinWheel = () => {
+        if (!isLoggedIn) {
+            feedback.textContent = 'Please log in to claim your loyalty coupon.';
+            return;
+        }
+
+        if (spinBtn.disabled) return;
+
+        spinBtn.disabled = true;
+        spinBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Spinning...';
+        feedback.textContent = 'Wheel is spinning...';
+        playTone(220, 180, 'triangle', 0.045);
+
+        const winningIndex = Math.floor(Math.random() * rewards.length);
+        const anglePerSlice = 360 / rewards.length;
+        const extraTurns = 7;
+        const targetAngle = 360 - (winningIndex * anglePerSlice + anglePerSlice / 2);
+        const totalRotation = 360 * extraTurns + targetAngle;
+
+        wheel.style.transition = 'transform 3.4s cubic-bezier(0.17, 0.67, 0.12, 0.99)';
+        wheel.style.transform = `rotate(${totalRotation}deg)`;
+
+        setTimeout(() => {
+            fetch('{{ url_for("spin_wheel") }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ reward: rewards[winningIndex] })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    couponBadge.textContent = data.reward;
+                    feedback.textContent = `🎉 Coupon unlocked: ${data.reward}! Code: ${data.coupon_code}`;
+                    playTone(660, 220, 'sine', 0.06);
+                    setTimeout(() => playTone(880, 220, 'triangle', 0.05), 150);
+                } else {
+                    couponBadge.textContent = data.reward || 'Reward claimed';
+                    feedback.textContent = data.message || 'Could not claim reward.';
+                }
+            })
+            .catch(() => {
+                feedback.textContent = 'There was a problem claiming the reward.';
+            })
+            .finally(() => {
+                spinBtn.disabled = false;
+                spinBtn.innerHTML = '<i class="fas fa-play"></i> Spin Again';
+            });
+        }, 3400);
+    };
+
+    couponBadge.textContent = 'No coupon yet';
+    updateWheelAppearance();
+    loadActiveCoupon();
+    spinBtn.addEventListener('click', spinWheel);
+</script>
+{% endblock %}

@@ -1,0 +1,44 @@
+
+/* Customers Page Styles */
+.customers-area {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.customer-table-wrapper {
+    overflow-x: auto;
+    background: white;
+    border-radius: 14px;
+    padding: 1rem;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.07);
+}
+
+.customers-table th,
+.customers-table td {
+    padding: 1rem;
+    border: 1px solid #e9ecef;
+}
+
+.customers-table th {
+    background: #f3ece6;
+    color: var(--dark);
+    font-weight: 700;
+}
+
+.customer-card {
+    background: #fff7ef;
+    border-radius: 16px;
+    padding: 1.75rem;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.06);
+}
+
+.customer-card h4 {
+    color: var(--primary);
+    margin-bottom: 0.75rem;
+}
+
+.customer-card p {
+    color: #606060;
+    line-height: 1.8;
+}

@@ -1,0 +1,515 @@
+{% extends "base.html" %}
+{% set page_stylesheet = 'billing.css' %}
+
+{% block title %}Billing - Cafe Management System{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="mb-4"><i class="fas fa-receipt"></i> Billing</h1>
+    </div>
+</div>
+
+{% if action == 'create' %}
+{% if order %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">Create Bill for Order #{{ order.id }}</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-4">
+                    <p><strong>Customer:</strong> {{ order.customer_name or 'Walk-in Customer' }}</p>
+                    <p><strong>Order Amount:</strong> <span class="text-success"><strong>₹{{ order.total_amount | float | round(2) }}</strong></span></p>
+                </div>
+
+                <form method="POST" id="billingForm" novalidate data-order-id="{{ order.id }}" data-customer-name="{{ order.customer_name | e }}">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="tax_rate" class="form-label">Tax Rate (%)</label>
+                            <input type="number" class="form-control" id="tax_rate" name="tax_rate" step="0.01" value="5.00" min="0" max="100" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="service_charge" class="form-label">Service Charge (%)</label>
+                            <input type="number" class="form-control" id="service_charge" name="service_charge" step="0.01" value="0.00" min="0" max="50" required>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label for="discount_type" class="form-label">Discount Type</label>
+                            <select class="form-select" id="discount_type" name="discount_type">
+                                <option value="fixed">Fixed Amount (₹)</option>
+                                <option value="percentage">Percentage (%)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="discount" class="form-label">Discount Amount</label>
+                            <input type="number" class="form-control" id="discount" name="discount" step="0.01" value="0.00" min="0" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="discount_code" class="form-label">Discount Code</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="discount_code" placeholder="e.g. SAVE10">
+                                <button type="button" class="btn btn-outline-primary" id="applyDiscountCodeButton">Apply</button>
+                            </div>
+                            <div class="form-text text-muted" id="discountCodeMessage"></div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="tip" class="form-label">Tip Amount (₹)</label>
+                            <input type="number" class="form-control" id="tip" name="tip" step="0.01" value="0.00" min="0" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="payment_method" class="form-label">Payment Method *</label>
+                            <select class="form-select" id="payment_method" name="payment_method" required>
+                                <option value="cash">Cash</option>
+                                <option value="card">Card</option>
+                                <option value="online">Online Payment</option>
+                                <option value="upi">UPI</option>
+                                <option value="split">Split Payment</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="paymentReferenceSection" class="mb-3" style="display:none;">
+                        <label for="payment_reference" class="form-label">Payment Reference</label>
+                        <input type="text" class="form-control" id="payment_reference" name="payment_reference" placeholder="Transaction ID or reference">
+                    </div>
+
+                    <div id="splitPaymentSection" class="border rounded p-3 mb-3" style="display: none;">
+                        <p class="mb-3"><strong>Split Payment</strong></p>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="split_cash" class="form-label">Cash Amount</label>
+                                <input type="number" class="form-control" id="split_cash" name="split_cash" step="0.01" value="0.00" min="0">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="split_card" class="form-label">Card Amount</label>
+                                <input type="number" class="form-control" id="split_card" name="split_card" step="0.01" value="0.00" min="0">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info" id="billSummary">
+                        <strong>Bill Summary</strong>
+                        <hr>
+                        <div class="row">
+                            <div class="col-6">Subtotal:</div>
+                            <div class="col-6 text-end">₹<span id="summarySubtotal">{{ order.total_amount | float | round(2) }}</span></div>
+                        </div>
+                        <div class="row">
+                            <div class="col-6">Service Charge:</div>
+                            <div class="col-6 text-end">₹<span id="summaryService">0.00</span></div>
+                        </div>
+                        <div class="row">
+                            <div class="col-6">Tax:</div>
+                            <div class="col-6 text-end">₹<span id="summaryTax">{{ (order.total_amount | float * 0.05) | round(2) }}</span></div>
+                        </div>
+                        <div class="row">
+                            <div class="col-6">Discount:</div>
+                            <div class="col-6 text-end">₹<span id="summaryDiscount">0.00</span></div>
+                        </div>
+                        <div class="row">
+                            <div class="col-6">Tip:</div>
+                            <div class="col-6 text-end">₹<span id="summaryTip">0.00</span></div>
+                        </div>
+                        <div class="row">
+                            <div class="col-6">Amount Due:</div>
+                            <div class="col-6 text-end">₹<span id="summaryDue">{{ (order.total_amount | float * 1.05) | round(2) }}</span></div>
+                        </div>
+                        <hr>
+                        <div class="row fw-bold">
+                            <div class="col-6">Total:</div>
+                            <div class="col-6 text-end">₹<span id="summaryTotal">{{ (order.total_amount | float * 1.05) | round(2) }}</span></div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-column flex-sm-row gap-2">
+                        <button type="button" id="updateSummaryButton" class="btn btn-outline-primary w-100 w-sm-auto">
+                            <i class="fas fa-sync-alt"></i> Update Summary
+                        </button>
+                        <button type="button" id="resetBillButton" class="btn btn-outline-secondary w-100 w-sm-auto">
+                            <i class="fas fa-undo"></i> Reset Fields
+                        </button>
+                        <button type="submit" class="btn btn-primary w-100 w-sm-auto">
+                            <i class="fas fa-check"></i> Process Payment
+                        </button>
+                        <button type="button" id="printBillButton" class="btn btn-secondary w-100 w-sm-auto">
+                            <i class="fas fa-print"></i> Print Bill
+                        </button>
+                        <a href="{{ url_for('billing') }}" class="btn btn-outline-secondary w-100 w-sm-auto">
+                            <i class="fas fa-times"></i> Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="alert alert-warning">
+            <h5 class="alert-heading">Order not found</h5>
+            <p>The requested order could not be loaded for billing. Please return to the orders page and try again.</p>
+            <a href="{{ url_for('orders') }}" class="btn btn-secondary mt-2">Back to Orders</a>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% else %}
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Bill #</th>
+                                <th>Order #</th>
+                                <th>Customer</th>
+                                <th>Subtotal</th>
+                                <th>Tax</th>
+                                <th>Discount</th>
+                                <th>Tip</th>
+                                <th>Total</th>
+                                <th>Payment</th>
+                                <th>Date</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if bills %}
+                                {% for bill in bills %}
+                                <tr>
+                                    <td>#{{ bill.id }}</td>
+                                    <td><a href="{{ url_for('view_order', order_id=bill.order_id) }}">#{{ bill.order_id }}</a></td>
+                                    <td>{{ bill.customer_name or 'Walk-in Customer' }}</td>
+                                    <td>₹{{ '%.2f' | format(bill.subtotal or 0) }}</td>
+                                    <td>₹{{ '%.2f' | format(bill.tax_amount or 0) }}</td>
+                                    <td>₹{{ '%.2f' | format(bill.discount_amount or 0) }}</td>
+                                    <td>₹{{ '%.2f' | format(bill.tip_amount or 0) }}</td>
+                                    <td class="text-success fw-bold">₹{{ '%.2f' | format(bill.total_amount or 0) }}</td>
+                                    <td>{{ bill.payment_method }}</td>
+                                    <td>{{ bill.payment_date[:10] if bill.payment_date else 'N/A' }}</td>
+                                    <td class="text-end">
+                                        <button type="button" class="btn btn-sm btn-outline-primary print-existing-bill"
+                                            data-bill-id="{{ bill.id }}"
+                                            data-order-id="{{ bill.order_id }}"
+                                            data-customer-name="{{ (bill.customer_name or 'Walk-in Customer') | e }}"
+                                            data-subtotal="{{ bill.subtotal or 0 }}"
+                                             data-service-charge="{{ bill.service_charge or 0 }}"
+                                            data-tax="{{ bill.tax_amount or 0 }}"
+                                            data-discount="{{ bill.discount_amount or 0 }}"
+                                            data-tip="{{ bill.tip_amount or 0 }}"
+                                            data-total="{{ bill.total_amount or 0 }}"
+                                            data-payment-method="{{ bill.payment_method | e }}">
+                                            <i class="fas fa-print"></i> Print
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                            <tr>
+                                <td colspan="11" class="text-center text-muted py-4">No bills found.</td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+{% if action == 'create' %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const billingForm = document.getElementById('billingForm');
+        if (!billingForm) return;
+
+        const taxRateInput = document.getElementById('tax_rate');
+        const serviceChargeInput = document.getElementById('service_charge');
+        const discountTypeInput = document.getElementById('discount_type');
+        const discountInput = document.getElementById('discount');
+        const tipInput = document.getElementById('tip');
+        const paymentMethodSelect = document.getElementById('payment_method');
+        const applyDiscountCodeButton = document.getElementById('applyDiscountCodeButton');
+        const resetBillButton = document.getElementById('resetBillButton');
+        const updateSummaryButton = document.getElementById('updateSummaryButton');
+        const printBillButton = document.getElementById('printBillButton');
+
+        updateBillSummary();
+        toggleSplitPayment();
+        togglePaymentReference();
+
+        taxRateInput.addEventListener('input', updateBillSummary);
+        serviceChargeInput.addEventListener('input', updateBillSummary);
+        discountTypeInput.addEventListener('change', updateBillSummary);
+        discountInput.addEventListener('input', updateBillSummary);
+        tipInput.addEventListener('input', updateBillSummary);
+        paymentMethodSelect.addEventListener('change', function() {
+            toggleSplitPayment();
+            togglePaymentReference();
+            updateBillSummary();
+        });
+
+        if (applyDiscountCodeButton) {
+            applyDiscountCodeButton.addEventListener('click', applyDiscountCode);
+        }
+
+        if (resetBillButton) {
+            resetBillButton.addEventListener('click', resetBillForm);
+        }
+
+        if (updateSummaryButton) {
+            updateSummaryButton.addEventListener('click', updateBillSummary);
+        }
+
+        if (printBillButton) {
+            printBillButton.addEventListener('click', printBill);
+        }
+
+        billingForm.addEventListener('submit', function(event) {
+            const paymentMethod = paymentMethodSelect.value;
+            const total = parseFloat(document.getElementById('summaryTotal').textContent) || 0;
+
+            if (paymentMethod === 'split') {
+                const cashAmount = parseFloat(document.getElementById('split_cash').value) || 0;
+                const cardAmount = parseFloat(document.getElementById('split_card').value) || 0;
+                const splitTotal = cashAmount + cardAmount;
+                if (Math.abs(splitTotal - total) > 0.01) {
+                    event.preventDefault();
+                    alert('Split payment amounts must equal the total bill amount.');
+                    return;
+                }
+            }
+
+            if (paymentMethod !== 'cash' && paymentMethod !== 'split') {
+                const paymentReference = document.getElementById('payment_reference').value.trim();
+                if (!paymentReference) {
+                    event.preventDefault();
+                    alert('Please enter a payment reference for the selected payment method.');
+                    return;
+                }
+            }
+        });
+    });
+
+    function updateBillSummary() {
+        const subtotal = parseFloat(document.getElementById('summarySubtotal').textContent) || 0;
+        const taxRate = parseFloat(document.getElementById('tax_rate').value) / 100 || 0;
+        const serviceChargeRate = parseFloat(document.getElementById('service_charge').value) / 100 || 0;
+        const discountType = document.getElementById('discount_type').value;
+        const discountValue = parseFloat(document.getElementById('discount').value) || 0;
+        const tip = parseFloat(document.getElementById('tip').value) || 0;
+
+        const serviceCharge = subtotal * serviceChargeRate;
+        const taxableAmount = subtotal + serviceCharge;
+        const tax = taxableAmount * taxRate;
+        let discountAmount = discountValue;
+        if (discountType === 'percentage') {
+            discountAmount = (taxableAmount + tax) * (discountValue / 100);
+        }
+
+        const total = taxableAmount + tax - discountAmount + tip;
+
+        document.getElementById('summaryService').textContent = serviceCharge.toFixed(2);
+        document.getElementById('summaryTax').textContent = tax.toFixed(2);
+        document.getElementById('summaryDiscount').textContent = discountAmount.toFixed(2);
+        document.getElementById('summaryTip').textContent = tip.toFixed(2);
+        document.getElementById('summaryDue').textContent = total.toFixed(2);
+        document.getElementById('summaryTotal').textContent = total.toFixed(2);
+    }
+
+    function toggleSplitPayment() {
+        const splitSection = document.getElementById('splitPaymentSection');
+        const paymentMethod = document.getElementById('payment_method').value;
+        if (paymentMethod === 'split') {
+            splitSection.style.display = 'block';
+        } else {
+            splitSection.style.display = 'none';
+            document.getElementById('split_cash').value = '0.00';
+            document.getElementById('split_card').value = '0.00';
+        }
+    }
+
+    function togglePaymentReference() {
+        const paymentMethod = document.getElementById('payment_method').value;
+        const paymentReferenceSection = document.getElementById('paymentReferenceSection');
+        if (paymentMethod === 'card' || paymentMethod === 'online' || paymentMethod === 'upi') {
+            paymentReferenceSection.style.display = 'block';
+        } else {
+            paymentReferenceSection.style.display = 'none';
+            document.getElementById('payment_reference').value = '';
+        }
+    }
+
+    function applyDiscountCode() {
+        const codeInput = document.getElementById('discount_code');
+        const discountType = document.getElementById('discount_type');
+        const discountInput = document.getElementById('discount');
+        const message = document.getElementById('discountCodeMessage');
+        const code = codeInput.value.trim().toUpperCase();
+
+        if (!code) {
+            message.textContent = 'Enter a code to apply a discount.';
+            return;
+        }
+
+        let applied = false;
+        switch (code) {
+            case 'SAVE10':
+                discountType.value = 'percentage';
+                discountInput.value = '10.00';
+                message.textContent = 'Applied 10% discount.';
+                applied = true;
+                break;
+            case 'SAVE20':
+                discountType.value = 'percentage';
+                discountInput.value = '20.00';
+                message.textContent = 'Applied 20% discount.';
+                applied = true;
+                break;
+            case 'TAKE5':
+                discountType.value = 'fixed';
+                discountInput.value = '5.00';
+                message.textContent = 'Applied ₹5 discount.';
+                applied = true;
+                break;
+            default:
+                message.textContent = 'Invalid discount code.';
+                break;
+        }
+
+        if (applied) {
+            updateBillSummary();
+        }
+    }
+
+    function resetBillForm() {
+        document.getElementById('tax_rate').value = '5.00';
+        document.getElementById('service_charge').value = '0.00';
+        document.getElementById('discount_type').value = 'fixed';
+        document.getElementById('discount').value = '0.00';
+        document.getElementById('discount_code').value = '';
+        document.getElementById('discountCodeMessage').textContent = '';
+        document.getElementById('tip').value = '0.00';
+        document.getElementById('payment_method').value = 'cash';
+        document.getElementById('payment_reference').value = '';
+        document.getElementById('split_cash').value = '0.00';
+        document.getElementById('split_card').value = '0.00';
+        toggleSplitPayment();
+        togglePaymentReference();
+        updateBillSummary();
+    }
+
+    function printBill() {
+        const billingForm = document.getElementById('billingForm');
+        if (!billingForm) {
+            return;
+        }
+
+        const orderId = billingForm.dataset.orderId;
+        const customerName = billingForm.dataset.customerName || 'Walk-in Customer';
+        const subtotal = document.getElementById('summarySubtotal').textContent;
+        const serviceCharge = document.getElementById('summaryService').textContent;
+        const tax = document.getElementById('summaryTax').textContent;
+        const discount = document.getElementById('summaryDiscount').textContent;
+        const tip = document.getElementById('summaryTip').textContent;
+        const total = document.getElementById('summaryTotal').textContent;
+        const paymentMethod = document.getElementById('payment_method').value;
+
+        const printWindow = window.open('', '_blank');
+        printWindow.document.write(`
+            <html>
+            <head>
+                <title>Bill - Order #${orderId}</title>
+                <style>body{font-family:Arial,sans-serif;margin:20px;}table{width:100%;border-collapse:collapse;}td{padding:8px;border-bottom:1px solid #ddd;} .header{text-align:center;margin-bottom:20px;} .total{font-weight:bold;font-size:1.1rem;}</style>
+            </head>
+            <body>
+                <div class="header">
+                    <h2>Cafe Management System</h2>
+                    <p>Bill Receipt</p>
+                </div>
+                <p><strong>Order ID:</strong> #${orderId}</p>
+                <p><strong>Customer:</strong> ${customerName}</p>
+                <p><strong>Payment Method:</strong> ${paymentMethod}</p>
+                <table>
+                    <tr><td>Subtotal</td><td>₹${subtotal}</td></tr>
+                    <tr><td>Service Charge</td><td>₹${serviceCharge}</td></tr>
+                    <tr><td>Tax</td><td>₹${tax}</td></tr>
+                    <tr><td>Discount</td><td>₹${discount}</td></tr>
+                    <tr><td>Tip</td><td>₹${tip}</td></tr>
+                    <tr class="total"><td>Total</td><td>₹${total}</td></tr>
+                </table>
+            </body>
+            </html>
+        `);
+        printWindow.document.close();
+        printWindow.print();
+    }
+</script>
+{% endif %}
+
+<script>
+    function printExistingBill(billId, orderId, customerName, subtotal, serviceCharge, tax, discount, tip, total, paymentMethod) {
+        const printWindow = window.open('', '_blank');
+        printWindow.document.write(`
+            <html>
+            <head>
+                <title>Bill #${billId}</title>
+                <style>body{font-family:Arial,sans-serif;margin:20px;}table{width:100%;border-collapse:collapse;}td{padding:8px;border-bottom:1px solid #ddd;} .header{text-align:center;margin-bottom:20px;} .total{font-weight:bold;font-size:1.1rem;}</style>
+            </head>
+            <body>
+                <div class="header">
+                    <h2>Cafe Management System</h2>
+                    <p>Bill Receipt #${billId}</p>
+                </div>
+                <p><strong>Order ID:</strong> #${orderId}</p>
+                <p><strong>Customer:</strong> ${customerName}</p>
+                <p><strong>Payment Method:</strong> ${paymentMethod}</p>
+                <table>
+                    <tr><td>Subtotal</td><td>₹${subtotal}</td></tr>
+                    <tr><td>Service Charge</td><td>₹${serviceCharge}</td></tr>
+                    <tr><td>Tax</td><td>₹${tax}</td></tr>
+                    <tr><td>Discount</td><td>₹${discount}</td></tr>
+                    <tr><td>Tip</td><td>₹${tip}</td></tr>
+                    <tr class="total"><td>Total</td><td>₹${total}</td></tr>
+                </table>
+            </body>
+            </html>
+        `);
+        printWindow.document.close();
+        printWindow.print();
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('.print-existing-bill').forEach(function(button) {
+            button.addEventListener('click', function() {
+                const data = this.dataset;
+                printExistingBill(
+                    parseInt(data.billId, 10),
+                    parseInt(data.orderId, 10),
+                    data.customerName,
+                    parseFloat(data.subtotal) || 0,
+                    parseFloat(data.serviceCharge) || 0,
+                    parseFloat(data.tax) || 0,
+                    parseFloat(data.discount) || 0,
+                    parseFloat(data.tip) || 0,
+                    parseFloat(data.total) || 0,
+                    data.paymentMethod
+                );
+            });
+        });
+    });
+</script>
+{% endblock %}

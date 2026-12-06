@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% set page_stylesheet = 'about.css' %}
+
+{% block title %}About - Cafe Management System{% endblock %}
+
+{% block content %}
+<div class="row mb-5">
+    <div class="col-lg-8 mx-auto">
+        <h1 class="mb-4"><i class="fas fa-info-circle"></i> About Us</h1>
+        
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title">Our Mission</h5>
+                <p class="card-text">
+                    We are dedicated to providing cafe and restaurant owners with a powerful, easy-to-use management system 
+                    that streamlines operations, enhances customer experience, and drives business growth.
+                </p>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title">Why Choose Us?</h5>
+                <ul class="list-unstyled">
+                    <li class="mb-2"><i class="fas fa-check-circle" style="color: #8B4513;"></i> <strong>User-Friendly Interface</strong> - Easy to learn and use</li>
+                    <li class="mb-2"><i class="fas fa-check-circle" style="color: #8B4513;"></i> <strong>Complete Solution</strong> - Orders, Menu, Inventory, Customer Management all in one</li>
+                    <li class="mb-2"><i class="fas fa-check-circle" style="color: #8B4513;"></i> <strong>Real-time Reports</strong> - Track your business performance instantly</li>
+                    <li class="mb-2"><i class="fas fa-check-circle" style="color: #8B4513;"></i> <strong>24/7 Support</strong> - We're always here to help</li>
+                    <li class="mb-2"><i class="fas fa-check-circle" style="color: #8B4513;"></i> <strong>Scalable</strong> - Works for small cafes and large restaurants</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Our Team</h5>
+                <p class="card-text">
+                    Founded in 2026, our team consists of experienced software developers and cafe industry experts
+                    committed to making cafe management simple and efficient.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
